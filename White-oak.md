@@ -580,3 +580,27 @@ ftp://X202SC19113560-Z01-F002:9zp8kfn0@usftp21.novogene.com:21/raw_data/wo4/wo4_
 ftp://X202SC19113560-Z01-F002:9zp8kfn0@usftp21.novogene.com:21/raw_data/wo4/wo4_2.fq.gz
 ftp://X202SC19113560-Z01-F002:9zp8kfn0@usftp21.novogene.com:21/report/X202SC19113560-Z01-F002_final_20210617143847.zip
 ```
+
+## 14. SyRI plot  
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/20_syri_hapA_to_hapB_3d_dna_output`  
+Commands used -  
+```
+# load minimap2 and align genomes using SyRI specific flags
+spack load minimap2
+minimap2 -ax asm5 --eqx -t 20 q_alba_v3.3.0_chromosomes_corrected_names.fasta q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta > alba_A_to_B.sam
+
+# convert sam to bam
+samtools view -b -@ 20 alba_A_to_B.sam > alba_A_to_B.bam
+
+# activate and run syri - before running SyRI make sure you are using SyRI python version
+spack unload python
+conda activate syri
+which python
+python /home/bkapoor/syri-1.5/syri/bin/syri -c alba_A_to_B.bam -r q_alba_v3.3.0_chromosomes_corrected_names.fasta -q q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta -F B --cigar --nc 40
+
+# generate plot
+python /home/bkapoor/syri-1.5/syri/bin/plotsr syri.out q_alba_v3.3.0_chromosomes_corrected_names.fasta q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta -H 8 -W 5
+```
+
+
+
