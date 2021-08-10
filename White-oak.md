@@ -590,6 +590,7 @@ spack load minimap2
 minimap2 -ax asm5 --eqx -t 20 q_alba_v3.3.0_chromosomes_corrected_names.fasta q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta > alba_A_to_B.sam
 
 # convert sam to bam
+spack load samtools@1.9
 samtools view -b -@ 20 alba_A_to_B.sam > alba_A_to_B.bam
 
 # activate and run syri - before running SyRI make sure you are using SyRI python version
