@@ -38,7 +38,7 @@ ln -s ../1_hifiasm_run1/q_alba_v3.0.0.fasta .
 nohup python /pickett_flora/software/purge_dups-1.2.5/scripts/run_purge_dups.py config.json /pickett_flora/software/purge_dups-1.2.5/bin/ q_alba_v3.0.0 -p bash &
 ```
 
-### 2b. Alternative haplotype
+### 2b. Alternate haplotype
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.1.0/analyses/2_purge_dups_alt_hap`  
 Commands used - 
 ```bash
