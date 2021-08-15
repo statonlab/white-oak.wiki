@@ -187,4 +187,37 @@ nohup bash /pickett_flora/software/juicer/scripts/juicer.sh \
 
 File to be used as input by 3d-dna - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/2_juicer_alt_hap_run1/aligned/merged_nodups.txt`
 
+## 5. 3d-dna
+3d-dna is a custom computational pipeline to correct misassemblies, anchor, order and orient fragments of DNA based on Hi-C data.
+
+### 5a. Primary haplotype
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/3_3d_dna_run2`  
+Commands used - 
+```
+ln -s ../../input_files/q_alba_v3.2.0.fasta .
+
+ln -s ../1_juicer_run1/aligned/merged_nodups.txt .
+
+spack load parallel
+nohup bash /pickett_flora/software/3d-dna/run-asm-pipeline.sh --editor-repeat-coverage 8 --editor-coarse-resolution 50000 --editor-coarse-region 250000 q_alba_v3.2.0.fasta merged_nodups.txt &
+
+# We got the white oak primary genome. Yayyyyy!!! Now, let's extract just the 12 pseudo-chromosomes and see how much of the 
+# genome is in those 12 molecules. Also, we will run busco on 12 molecules to see how many genes are there!!!!!
+python extract_seqs.py q_alba_v3.3.0.fasta chromosome_names.txt q_alba_v3.3.0_chromosomes.fasta unmapped.fasta
+
+# Oh my God!!! I can't believe this number - 99.19% of the genome is in those 12 big molecules! I think that's the best I have 
+# ever seen! I wanna run busco so badly on both of these files!!!!
+```
+
+### 5b. Alternate haplotype
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/7_3d_dna_alt_hap_run1`  
+Commands used - 
+```
+spack load parallel
+
+/pickett_flora/software/3d-dna/run-asm-pipeline.sh --editor-repeat-coverage 8 --editor-coarse-resolution 50000 --editor-coarse-region 250000 q_alba_v3.2.0_alt_hap.fasta merged_nodups.txt
+
+mv q_alba_v3.2.0_alt_hap.FINAL.fasta q_alba_v3.3.0_alt_hap.fasta 
+mv q_alba_v3.2.0_alt_hap.FINAL.stats q_alba_v3.3.0_alt_hap.stats
+```
 
