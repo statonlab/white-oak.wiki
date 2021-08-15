@@ -123,4 +123,68 @@ mv unmapped.fasta q_alba_v3.2.0_alt_hap.fasta
 mv mapped.fasta q_alba_v3.2.0_alt_hap_cp_contigs.fasta
 ```
 
+## 4. Juicer
+Juicer takes draft genome assembly and HiC data and annotates loops and contact domains which are further used by 3d-dna for scaffolding. Both the primary and alternate haplotypes are used.
+
+### 4a. Primary haplotype
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/1_juicer_run1`  
+Commands used - 
+```bash
+mkdir references
+cd references
+ln -s ../../../input_files/q_alba_v3.2.0.fasta .
+
+spack load bwa
+bwa index q_alba_v3.2.0.fasta
+
+mkdir restriction_sites
+cd restriction_sites
+python /pickett_flora/software/juicer/misc/generate_site_positions.py DpnII q_alba_v3.2.0 ../references/q_alba_v3.2.0.fasta
+awk 'BEGIN{OFS="\t"}{print $1, $NF}' q_alba_v3.3.0_DpnII.txt > q_alba_v3.3.0_DpnII.chrom.sizes
+
+# run juicer
+nohup bash /pickett_flora/software/juicer/scripts/juicer.sh \
+	-g q_alba_v3.2.0 \
+	-D /pickett_flora/software/juicer/ \
+	-t 50 \
+	-d /pickett_flora/projects/white_oak/version_3/3.3.0/analyses/1_juicer_run1/ \
+	-z ./references/q_alba_v3.2.0.fasta \
+	-p ./restriction_sites/q_alba_v3.2.0_DpnII.chrom.sizes \
+	-y ./restriction_sites/q_alba_v3.2.0_DpnII.txt &
+```
+
+File used as input by 3d-dna - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/1_juicer_run1/aligned/merged_nodups.txt`
+
+### 4b. Alternate haplotype
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/2_juicer_alt_hap_run1`  
+Commands used - 
+```bash
+mkdir references
+cd references
+ln -s ../../../input_files/q_alba_v3.2.0_alt_hap.fasta .
+
+spack load bwa
+bwa index q_alba_v3.2.0_alt_hap.fasta
+
+mkdir restriction_sites
+cd restriction_sites
+python /pickett_flora/software/juicer/misc/generate_site_positions.py DpnII q_alba_v3.2.0_alt_hap ../references/q_alba_v3.2.0_alt_hap.fasta
+awk 'BEGIN{OFS="\t"}{print $1, $NF}' q_alba_v3.2.0_alt_hap_DpnII.txt > q_alba_v3.2.0_alt_hap_DpnII.chrom.size
+
+mkdir fastq
+cd fastq
+ln -s ../../../../../raw_data/HiC_run2/* .
+
+nohup bash /pickett_flora/software/juicer/scripts/juicer.sh \
+	-g q_alba_v3.2.0_alt_hap \
+	-D /pickett_flora/software/juicer/ \
+	-t 50 \
+	-d /pickett_flora/projects/white_oak/version_3/3.3.0/analyses/2_juicer_alt_hap_run1/ \
+	-z ./references/q_alba_v3.2.0_alt_hap.fasta \
+	-p ./restriction_sites/q_alba_v3.2.0_alt_hap_DpnII.chrom.sizes 
+	-y ./restriction_sites/q_alba_v3.2.0_alt_hap_DpnII.txt &
+```
+
+File to be used as input by 3d-dna - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/2_juicer_alt_hap_run1/aligned/merged_nodups.txt`
+
 
