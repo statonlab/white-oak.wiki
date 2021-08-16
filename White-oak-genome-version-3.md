@@ -221,3 +221,31 @@ mv q_alba_v3.2.0_alt_hap.FINAL.fasta q_alba_v3.3.0_alt_hap.fasta
 mv q_alba_v3.2.0_alt_hap.FINAL.stats q_alba_v3.3.0_alt_hap.stats
 ```
 
+## 6. BUSCO scores
+### 6a. Hap A (Primary)
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/4_busco_hapA`  
+Commands used - 
+```bash
+conda activate busco
+
+busco -i q_alba_v3.3.0.fasta -m genome -l embryophyta -o results -c 20
+```
+Results - 
+```
+# BUSCO version is: 5.0.0 
+# The lineage dataset is: embryophyta_odb10 (Creation date: 2020-09-10, number of species: 50, number of BUSCOs: 1614)
+# Summarized benchmarking in BUSCO notation for file /pickett_flora/projects/white_oak/version_3/3.3.0/analyses/4_busco/q_alba_v3.3.0.fasta
+# BUSCO was run in mode: genome
+# Gene predictor used: metaeuk
+
+	***** Results: *****
+
+	C:97.1%[S:93.2%,D:3.9%],F:1.1%,M:1.8%,n:1614	   
+	1568	Complete BUSCOs (C)			   
+	1505	Complete and single-copy BUSCOs (S)	   
+	63	Complete and duplicated BUSCOs (D)	   
+	17	Fragmented BUSCOs (F)			   
+	29	Missing BUSCOs (M)			   
+	1614	Total BUSCO groups searched
+```
+
