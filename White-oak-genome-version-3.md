@@ -274,4 +274,82 @@ Results -
 	1614	Total BUSCO groups searched
 ```
 
+## 7. Mitochondrial genome
+I mapped the primary genome to the mt genome of _Quercus variabilis_ and extracted out 2 contigs which mapped completely to the mt genome.  
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/9_mitochondrial_genome`  
+Commands used - 
+```
+/pickett_flora/software/ncbi-blast-2.11.0+/bin/makeblastdb -in q_alba_v3.3.0.fasta -dbtype nucl
+
+/pickett_flora/software/ncbi-blast-2.11.0+/bin/blastn -query quercus_variabilis_mitochondra.fasta -db q_alba_v3.3.0.fasta -out q_alba_vs_variabilies_mt_blast_results -evalue 0.0001 -outfmt 7
+
+# After looking at the blast results, two contigs named "Qalba_HapA_scaffold_13" and "Qalba_HapA_scaffold_19" map completely to 
+# the mt genome. So, I will extract these pieces out and renumber the scaffolds again.
+```
+Quercus alba mitochondrial contigs - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/9_mitochondrial_genome/q_alba_v3.3.0_mt_contigs.fasta`
+
+## 8. LAI index
+LAI stands for LTR Assembly Index. It evaluates assembly contiguity using LTR-RTs.
+### 8a. Hap A
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/10_LTR_hapA`  
+Commands used - 
+```
+# conda install LTR retriever
+conda create -n LTR_retriever
+conda activate LTR_retriever
+conda install -c bioconda ltr_retriever
+
+# soft link genome file
+ln -s ../../final_files/q_alba_v3.3.0.fasta .
+
+# run LTR finder parallel
+nohup /pickett_flora/software/LTR_FINDER_parallel/LTR_FINDER_parallel -seq q_alba_v3.3.0.fasta -w 2 -C -D 15000 -d 1000 -L 7000 -l 100 -p 20 -M 0.85 -threads 40 -harvest_out &
+
+# using LTR harvest create genome index
+/pickett_flora/software/gt-1.6.1-Linux_x86_64_x86_64-64bit/bin/gt suffixerator -db q_alba_v3.3.0.fasta -indexname q_alba -tis -suf -lcp -des -ssp -sds -dna
+
+# run LTR harvest
+/pickett_flora/software/gt-1.6.1-Linux_x86_64_x86_64-64bit/bin/gt ltrharvest -index q_alba -similar 90 -vic 10 -seed 20 -seqids yes -minlenltr 100 -maxlenltr 7000 -mintsd 4 -maxtsd 6 -motif TGCA -motifmis 1 > q_alba_harvest_scn
+
+# join results of ltr finder and ltr harvest
+cat q_alba_v3.3.0.fasta.finder.combine.scn q_alba_harvest_scn > q_alba_rawLTR.scn
+
+# run LTR retriever
+conda activate LTR_retriever
+nohup LTR_retriever -genome q_alba_v3.3.0.fasta -inharvest q_alba_rawLTR.scn -threads 30 &
+
+# checking the first line of this file - q_alba_v3.3.0.fasta.mod.out.LAI
+# RAI of hap A of white oak is 19.49 which is even better than that of red oak primary genome
+```
+### 8b. Hap B
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/11_LTR_hapB`  
+Commands used - 
+```
+# conda install ltr retriever
+conda activate LTR_retriever
+
+# soft link alt hap genome file
+ln -s ../../final_files/q_alba_v3.3.0_alt_hap.fasta .
+
+# run ltr finder parallel
+nohup /pickett_flora/software/LTR_FINDER_parallel/LTR_FINDER_parallel -seq q_alba_v3.3.0_alt_hap.fasta -w 2 -C -D 15000 -d 1000 -L 7000 -l 100 -p 20 -M 0.85 -threads 30 -harvest_out &
+
+# genome index for ltr harvest
+/pickett_flora/software/gt-1.6.1-Linux_x86_64_x86_64-64bit/bin/gt suffixerator -db q_alba_v3.3.0_alt_hap.fasta -indexname q_alba_alt -tis -suf -lcp -des -ssp -sds -dna
+
+# run ltr harvest
+/pickett_flora/software/gt-1.6.1-Linux_x86_64_x86_64-64bit/bin/gt ltrharvest -index q_alba_alt -similar 90 -vic 10 -seed 20 -seqids yes -minlenltr 100 -maxlenltr 7000 -mintsd 4 -maxtsd 6 -motif TGCA -motifmis 1 > q_alba_alt_harvest_scn
+
+# join results of ltr finder and ltr harvest
+cat q_alba_v3.3.0_alt_hap.fasta.finder.combine.scn q_alba_alt_harvest_scn > q_alba_rawLTR.scn
+
+# activate ltr retriever
+conda activate LTR_retriever
+
+# run LTR retriver
+nohup LTR_retriever -genome q_alba_v3.3.0_alt_hap.fasta -inharvest q_alba_rawLTR.scn -threads 30 &
+
+# LAI of white oak haplotype B is 19.82 which is still better than that of red oak
+```
+
 
