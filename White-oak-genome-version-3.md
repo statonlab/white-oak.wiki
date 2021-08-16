@@ -352,4 +352,38 @@ nohup LTR_retriever -genome q_alba_v3.3.0_alt_hap.fasta -inharvest q_alba_rawLTR
 # LAI of white oak haplotype B is 19.82 which is still better than that of red oak
 ```
 
+## 9. SyRI
+This pipeline compares one genome to another. Here, I compared white oak Hap A to Hap B in terms of synteny, translocations, inversions, duplications etc.  
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/13_syri_hapA_to_hapB`  
+Commands used - 
+```
+# soft link hap A
+ln -s ../../final_files/q_alba_v3.3.0.fasta .
+
+# soft link hap B
+ln -s ../../final_files/q_alba_v3.3.0_alt_hap.fasta .
+
+# soft link required python scripts
+ln -s ../../../../scripts/extract_seqs.py .
+ln -s ../../../../scripts/length_each_sequence.py .
+
+# using these scripts extract out just the chromsomes for both the files
+
+# run minimap2
+spack load minimap2
+minimap2 -ax asm5 --eqx -t 40 q_alba_v3.3.0_chrs.fasta q_alba_v3.3.0_alt_hap_chrs.fasta > alba_hapA_vs_hapB.sam
+
+# convert to bam
+spack load samtools@1.9
+samtools view -b -@ 40 alba_hapA_vs_hapB.sam > alba_hapA_vs_hapB.bam
+
+# run syri
+conda activate syri
+python /home/bkapoor/syri-1.5/syri/bin/syri -c alba_hapA_vs_hapB.bam -r q_alba_v3.3.0_chrs.fasta -q q_alba_v3.3.0_alt_hap_chrs.fasta -F B --cigar --nc 40
+
+# plot figure
+python /home/bkapoor/syri-1.5/syri/bin/plotsr syri.out q_alba_v3.3.0_chrs.fasta q_alba_v3.3.0_alt_hap_chrs.fasta -H 8 -W 5
+mv syri.pdf alba_hapA_vs_hapB_syri.pdf
+```
+
 
