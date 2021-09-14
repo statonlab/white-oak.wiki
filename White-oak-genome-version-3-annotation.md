@@ -3,7 +3,7 @@ RepeatModeler is a de novo transposable element (TE) family identification and m
 ### 1a. Hap A
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/15_repeat_modeler_hapA`  
 Commands used - 
-```
+```bash
 /pickett_flora/software/RepeatModeler-2.0.2a/BuildDatabase -name q_alba_hapA -engine ncbi q_alba_v3.3.0_hapA.fasta
 
 conda activate perl-devel-size
@@ -17,7 +17,7 @@ mv consensi.fa.classified q_alba_v3.3.0_hapA_repeat_families.fa.classified
 ### 1b. Hap B
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/16_repeat_modeler_hapB`  
 Commands used - 
-```
+```bash
 /pickett_flora/software/RepeatModeler-2.0.2a/BuildDatabase -name q_alba_hapB -engine ncbi q_alba_v3.3.0_hapB.fasta
 
 conda activate perl-devel-size
@@ -31,7 +31,7 @@ RepeatMasker is a program that screens DNA sequences for interspersed repeats an
 ### 2a. Hap A
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/17_repeat_masker_hapA`  
 Commands used - 
-```
+```bash
 ln -s ../15_repeat_modeler_hapA/RM_3666420.FriJul231520412021/q_alba_v3.3.0_repeat_families.fa .
 
 ln -s ../../final_files/q_alba_v3.3.0_hapA.fasta .
@@ -52,7 +52,7 @@ ProcessRepeats -species eudicotyledons q_alba_v3.3.0_hapA.fasta.cat.gz
 ### 2b. Hap B
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/19_repeat_masker_hapB`  
 Commands used - 
-```
+```bash
 ln -s ../16_repeat_modeler_hapB/RM_1205749.SatJul241726362021/q_alba_v3.3.0_hapB_repeat_families.fa .
 
 ln -s ../../final_files/q_alba_v3.3.0_hapB.fasta .
@@ -75,7 +75,7 @@ BRAKER2 is an extension of BRAKER1 which allows for fully automated training of 
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/1_STAR_mapping_RNA_seq`  
 ### (i) Generate genome index
 Commands used - 
-```
+```bash
 /pickett_flora/software/STAR-2.7.9a/bin/Linux_x86_64/STAR \
 	--runMode genomeGenerate \
 	--genomeDir . \
@@ -85,7 +85,7 @@ Commands used -
 ```
 ### (ii) Map RNA seq data
 Commands used - 
-```
+```bash
 # soft link round 1 RNA seq data
 for i in /pickett_flora/projects/white_oak/raw_data/RNAseq/novogene/samples/w*/*gz; do ln -s $i; done
 
@@ -100,7 +100,7 @@ spack load samtools@1.9
 samtools merge -@ 20 q_alba_v3.3.0_hapA_RNA_seq.bam *bam
 ```
 Scripts used - `mapping.sh`
-```
+```bash
 for i in ./*fq.gz
 do
 	samplename=$(basename $i | sed 's/.fq.gz//')
@@ -117,7 +117,7 @@ done
 ### (iii) Map 454 data to the genome
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/2_mapping_454_Qalba`  
 Commands used - 
-```
+```bash
 # download 454 white oak RNA reads from NCBI using SRATOOLKIT and accession number
 conda activate sratoolkit
 fastq-dump SRR006309
@@ -137,7 +137,7 @@ fastq-dump SRR006310
 ### (iv) BRAKER2 run with RNA seq and 454 data merged together
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/3_braker_annotation_RNA_seq`  
 Commands used - 
-```
+```bash
 # combine the bam files for RNA seq and 454 data
 samtools merge -@ 20 q_alba_RNA_and_454_seq.bam *bam
 
@@ -170,7 +170,7 @@ mv hintsfile.gff hintsfile_protein.gff
 BRAKER2 manual recommends to run RNA seq data and protein seq data separately and then combine the results of two runs with a program called TSEBRA. Here, we used gene models of red oak and BRAKER2 mode of protein sets of any evolutionary distance.  
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/4_braker_annotation_Protein_seq`  
 Commands used - 
-```
+```bash
 # load right version of perl
 spack load perl@5.32.0
 
@@ -195,7 +195,7 @@ mv hintsfile.gff hintsfile_protein.gff
 ### (v) Combine RNA, 454 seq BRAKER run with protein seq BRAKER run
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/5_combine_braker_RNA_and_protein`  
 Commands used - 
-```
+```bash
 # soft link required files
 ln -s ../3_braker_annotation_RNA_seq/braker/braker_hapA_rna_seq.gtf .
 ln -s ../3_braker_annotation_RNA_seq/braker/hintsfile_rna.gff .
@@ -217,7 +217,7 @@ ln -s ../4_braker_annotation_Protein_seq/braker/hintsfile_protein.gff .
 /pickett_flora/software/TSEBRA/bin/rename_gtf.py --gtf braker_hapA_rna_and_protein_combined.gtf --prefix Qalba --translation_tab translation.tab --out braker_hapA_rna_and_protein_combined_renamed.gtf
 ```
 After combining the results, gene prediction numbers are as follows - 
-```
+```bash
 cat braker_hapA_rna_and_protein_combined_renamed.gtf | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
 
 exon 169614
@@ -228,8 +228,74 @@ start_codon 42909
 stop_codon 42916
 transcript 42932
 ```
-So, after BRAKER analyses white oak genome has 38,583 genes!
+So, after BRAKER2 analyses white oak genome has 38,583 genes!
 
+## 4. gFACs
+gFACs is a filtering, analysis, and conversion tool to unify genome annotations across alignment and gene prediction frameworks. We will use gFACs to filter the BRAKER2 gene prediction file.
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/30_gfacs_hapA_run2`  
+Commands used - 
+```bash
+# Sep 07, 2021
+
+# activate env
+conda activate gfacs
+
+# run command
+perl /pickett_flora/software/gFACs/gFACs.pl \
+ -f braker_2.1.5_gtf \
+ --statistics \
+ --min-CDS-size 300 \
+ --min-exon-size 9 \
+ --min-intron-size 9 \
+ --fasta q_alba_v3.3.0_hapA_soft_masked.fasta \
+ --allowed-inframe-stop-codons 0 \
+ --unique-genes-only \
+ --rem-genes-without-start-and-stop-codon \
+ --rem-all-incompletes \
+ --get-fasta-without-introns \
+ --get-protein-fasta \
+ --create-gff3 \
+ -p Qalba_hapA \
+ -O /pickett_flora/projects/white_oak/version_3/3.3.0/analyses/30_gfacs_hapA_run2/ \
+ braker_hapA_rna_and_protein_combined_renamed.gtf
+
+# provide better names
+mv Qalba_hapA_genes.fasta q_alba_hapA_v3.3.a1.fasta
+mv Qalba_hapA_genes.fasta.faa q_alba_hapA_v3.3.a1.fasta.faa
+```
+So, after gFACs filtering, we have a total of 31,476 genes!
+
+## 5. EnTAP
+The Eukaryotic Non-Model Transcriptome Annotation Pipeline (EnTAP) is designed to improve the accuracy, speed, and flexibility of functional gene annotation for de novo assembled transcriptomes in non-model eukaryotes. We will use EnTAP to filter the gFACs output gene prediction file.  
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/32_entap_hapA_run1`  
+Commands used - 
+```bash
+# load dependencies
+spack load diamond
+spack load rsem
+spack load interproscan
+spack load transdecoder
+
+## NOTE - First, go to this directory - "/pickett_flora/software/EnTAP-v0.10.8-beta/" and then run the following command 
+# generate config file
+/pickett_flora/software/EnTAP-v0.10.8-beta/EnTAP \
+ --config \
+ -d /pickett_flora/software/EnTAP-v0.10.8-beta/uniprot_sprot.fasta \
+ -d /pickett_flora/software/EnTAP-v0.10.8-beta/uniprot_trembl_plants.fasta \
+ -d /pickett_flora/software/EnTAP-v0.10.8-beta/eggnog_proteins.fa \
+ -d /pickett_flora/software/EnTAP-v0.10.8-beta/refseq_plant.fasta \
+ --out-dir /pickett_flora/projects/white_oak/version_3/3.3.0/analyses/32_entap_hapA_run1/
+
+# execute command - thanks Matt for generating the right config file!!!!!
+/pickett_flora/software/EnTAP-v0.10.8-beta/EnTAP \
+	--runP \
+	-t 20 \
+	-i q_alba_hapA_v3.3.a1.fasta.faa \
+	-d /pickett_flora/software/EnTAP-v0.10.8-beta/bin/uniprot_sprot.dmnd \
+	-d /pickett_flora/software/EnTAP-v0.10.8-beta/bin/uniprot_trembl_plants.dmnd \
+	--ini /pickett_flora/software/EnTAP-v0.10.8-beta/entap_config_matt.ini
+```
+After, EnTAP filtering, we are left with 27,563 high quality genes!
 
 
 
