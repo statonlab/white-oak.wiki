@@ -71,7 +71,7 @@ ProcessRepeats -species eudicotyledons q_alba_v3.3.0_hapB.fasta.cat.gz
 ```
 ## 3. BRAKER2
 BRAKER2 is an extension of BRAKER1 which allows for fully automated training of the gene prediction tools GeneMark-EX and AUGUSTUS from RNA-Seq and/or protein homology information, and that integrates the extrinsic evidence from RNA-Seq and protein homology information into the prediction.  
-### 3a. Map Tree 46 (MM1) RNA seq to soft masked genome (Hap A)
+### Map Tree 46 (MM1) RNA seq to soft masked genome (Hap A)
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/1_STAR_mapping_RNA_seq`  
 ### (i) Generate genome index
 Commands used - 
@@ -114,6 +114,62 @@ do
 	--runThreadN 20
 done
 ```
+### (iii) Map 454 data to the genome
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/2_mapping_454_Qalba`  
+Commands used - 
+```
+# download 454 white oak RNA reads from NCBI using SRATOOLKIT and accession number
+conda activate sratoolkit
+fastq-dump SRR006309
+fastq-dump SRR006310
+
+# build genome index using gmap
+/pickett_flora/software/gmap-2021-07-23/util/gmap_build -D . -d quercus_alba q_alba_v3.3.0_hapA_soft_masked.fasta
+
+# align reads
+/pickett_flora/software/gmap-2021-07-23/bin/gmap -D . \
+	-d quercus_alba/ \
+	-f samse \
+	-B 5 \
+	-t 20 \
+	SRR006309.fastq SRR006310.fastq > q_alba_v3.3.0_soft_masked_454_data.sam
+```
+### (iv) BRAKER2 run with RNA seq and 454 data merged together
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/3_braker_annotation_RNA_seq`  
+Commands used - 
+```
+# combine the bam files for RNA seq and 454 data
+samtools merge -@ 20 q_alba_RNA_and_454_seq.bam *bam
+
+# activate braker env
+conda activate braker
+
+# run braker using RNA seq data only
+/pickett_flora/software/BRAKER-2.1.6/scripts/braker.pl \
+	--genome q_alba_v3.3.0_hapA_soft_masked.fasta \
+	--bam q_alba_RNA_and_454_seq.bam \
+	--softmasking \
+	--cores 20
+
+# number of genes predicted by braker - combination of augustus and genemark annotation
+cat braker.gtf | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
+
+exon 223472
+CDS 223472
+gene 47055
+intron 162995
+start_codon 50844
+stop_codon 50868
+transcript 48593
+
+# provide descriptive names to the output
+mv braker.gtf braker_hapA_rna_seq.gtf
+mv hintsfile.gff hintsfile_protein.gff
+```
+### (iv) BRAKER2 run with protein seq data
+BRAKER2 manual recommends to run RNA seq data and protein seq data separately and then combine the results of two runs with a program called TSEBRA. Here, we used gene models of red oak and BRAKER2 mode of protein sets of any evolutionary distance.  
+Base directory - `
+
 
 
 
