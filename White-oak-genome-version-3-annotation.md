@@ -168,7 +168,67 @@ mv hintsfile.gff hintsfile_protein.gff
 ```
 ### (iv) BRAKER2 run with protein seq data
 BRAKER2 manual recommends to run RNA seq data and protein seq data separately and then combine the results of two runs with a program called TSEBRA. Here, we used gene models of red oak and BRAKER2 mode of protein sets of any evolutionary distance.  
-Base directory - `
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/4_braker_annotation_Protein_seq`  
+Commands used - 
+```
+# load right version of perl
+spack load perl@5.32.0
+
+# run prothint script
+python /pickett_flora/software/ProtHint-2.6.0/bin/prothint.py --threads 10 q_alba_v3.3.0_hapA_soft_masked.fasta Qrubra_687_v2.1.protein_primaryTranscriptOnly.fa
+
+# activate braker
+conda activate braker
+
+# run braker using protein hints - BRAKER mode with proteins of any evolutionary distance
+/pickett_flora/software/BRAKER-2.1.6/scripts/braker.pl \
+ --genome=q_alba_v3.3.0_hapA_soft_masked.fasta \
+ --hints=prothint_augustus.gff \
+ --softmasking \
+ --cores 10
+
+# provide descriptive names to the output
+mv braker.gtf braker_hapA_protein.gtf
+mv hintsfile.gff hintsfile_protein.gff
+```
+
+### (v) Combine RNA, 454 seq BRAKER run with protein seq BRAKER run
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/26_braker_hapA_run1/5_combine_braker_RNA_and_protein`  
+Commands used - 
+```
+# soft link required files
+ln -s ../3_braker_annotation_RNA_seq/braker/braker_hapA_rna_seq.gtf .
+ln -s ../3_braker_annotation_RNA_seq/braker/hintsfile_rna.gff .
+ln -s ../4_braker_annotation_Protein_seq/braker/braker_hapA_protein.gtf .
+ln -s ../4_braker_annotation_Protein_seq/braker/hintsfile_protein.gff .
+
+# fix ids
+/pickett_flora/software/TSEBRA/bin/fix_gtf_ids.py --gtf braker_hapA_rna_seq.gtf --out braker_hapA_rna_seq_fixed.gtf
+/pickett_flora/software/TSEBRA/bin/fix_gtf_ids.py --gtf braker_hapA_protein.gtf --out braker_hapA_protein_fixed.gtf
+
+# combine braker runs
+/pickett_flora/software/TSEBRA/bin/tsebra.py \
+	-g braker_hapA_rna_seq_fixed.gtf,braker_hapA_protein_fixed.gtf \
+	-c /pickett_flora/software/TSEBRA/config/default.cfg \
+	-e hintsfile_rna.gff,hintsfile_protein.gff \
+	-o braker_hapA_rna_and_protein_combined.gtf 
+
+# rename the transcripts from TSEBRA output so that gene IDs and transcript IDs are identical
+/pickett_flora/software/TSEBRA/bin/rename_gtf.py --gtf braker_hapA_rna_and_protein_combined.gtf --prefix Qalba --translation_tab translation.tab --out braker_hapA_rna_and_protein_combined_renamed.gtf
+```
+After combining the results, gene prediction numbers are as follows - 
+```
+cat braker_hapA_rna_and_protein_combined_renamed.gtf | awk '{a[$3]++}END{for(k in a){print k,a[k]}}'
+
+exon 169614
+CDS 169620
+intron 126694
+gene 38583
+start_codon 42909
+stop_codon 42916
+transcript 42932
+```
+So, after BRAKER analyses white oak genome has 38,583 genes!
 
 
 
