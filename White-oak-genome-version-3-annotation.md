@@ -228,7 +228,11 @@ start_codon 42909
 stop_codon 42916
 transcript 42932
 ```
-So, after BRAKER2 analyses white oak genome has 38,583 genes!
+So, after BRAKER2 analyses white oak hap A has 38,583 genes!  
+And, white oak hap B has 41,077 genes and the analyses folder is here - 
+```
+/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/27_braker_hapB_run1/5_combine_braker_RNA_and_protein
+```
 
 ## 4. gFACs
 gFACs is a filtering, analysis, and conversion tool to unify genome annotations across alignment and gene prediction frameworks. We will use gFACs to filter the BRAKER2 gene prediction file.
