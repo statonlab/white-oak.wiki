@@ -299,7 +299,7 @@ spack load transdecoder
 	-d /pickett_flora/software/EnTAP-v0.10.8-beta/bin/uniprot_trembl_plants.dmnd \
 	--ini /pickett_flora/software/EnTAP-v0.10.8-beta/entap_config_matt.ini
 ```
-After, EnTAP filtering, we are left with 27,563 high quality genes!
+After, EnTAP filtering, we are left with 27,563 high confidence genes!
 
 
 
