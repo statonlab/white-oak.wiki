@@ -267,7 +267,11 @@ perl /pickett_flora/software/gFACs/gFACs.pl \
 mv Qalba_hapA_genes.fasta q_alba_hapA_v3.3.a1.fasta
 mv Qalba_hapA_genes.fasta.faa q_alba_hapA_v3.3.a1.fasta.faa
 ```
-So, after gFACs filtering, we have a total of 31,476 genes!
+So, after gFACs filtering, we have a total of 31,476 genes!  
+And, the Hap B has now 33,271 genes and the analyses folder is here - 
+```
+/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/34_gfacs_hapB_run1
+```
 
 ## 5. EnTAP
 The Eukaryotic Non-Model Transcriptome Annotation Pipeline (EnTAP) is designed to improve the accuracy, speed, and flexibility of functional gene annotation for de novo assembled transcriptomes in non-model eukaryotes. We will use EnTAP to filter the gFACs output gene prediction file.  
@@ -299,7 +303,11 @@ spack load transdecoder
 	-d /pickett_flora/software/EnTAP-v0.10.8-beta/bin/uniprot_trembl_plants.dmnd \
 	--ini /pickett_flora/software/EnTAP-v0.10.8-beta/entap_config_matt.ini
 ```
-After, EnTAP filtering, we are left with 27,563 high confidence genes!
+After, EnTAP filtering, we are left with 27,563 high confidence genes!  
+And, Hap B has 28,645 genes and the analyses folder is here - 
+```
+/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/37_entap_hapB_run1
+```
 
 
 
