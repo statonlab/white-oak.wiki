@@ -603,5 +603,61 @@ python /home/bkapoor/syri-1.5/syri/bin/syri -c alba_A_to_B.bam -r q_alba_v3.3.0_
 python /home/bkapoor/syri-1.5/syri/bin/plotsr syri.out q_alba_v3.3.0_chromosomes_corrected_names.fasta q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta -H 8 -W 5
 ```
 
+## 15. Mapping PacBio reads to Hap B to produce coverage plot for Chr 04 deletion region
+Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/24_pbsv_hapB/1_mapping_pbmm2`  
+Commands used - 
+```
+# Aug 04, 2021
+
+conda activate pbmm2
+
+# index genome
+pbmm2 index --preset CCS q_alba_v3.3.0_hapB.fasta q_alba_v3.3.0_hapB.mmi
+
+# align round 1 reads
+pbmm2 align q_alba_v3.3.0_hapB.mmi white_oak_pacbio_ccs_round1_WITHOUT_cp.fastq.gz q_alba_v3.3.0_hapB_round1_sorted.bam --preset CCS --sort --rg '@RG\tID:id_round1\tSM:sample_round1' -j 20
+
+# align round 2 reads
+pbmm2 align q_alba_v3.3.0_hapB.mmi white_oak_pacbio_ccs_round2_WITHOUT_cp.fastq.gz q_alba_v3.3.0_hapB_round2_sorted.bam --preset CCS --sort --rg '@RG\tID:id_round2\tSM:sample_round2' -j 20
+
+# merge bam files
+samtools merge q_alba_v3.3.0_hapB_round1_sorted.bam q_alba_v3.3.0_hapB_round2_sorted.bam q_alba_v3.3.0_hapB_sorted.bam
+
+# filter out 5 Mb - 20 Mb region of Chr 4 and filter out mappings with MAPQ < 20
+samtools view -bq 20 q_alba_v3.3.0_hapB_sorted.bam "Qalba_HapB_Chr04:5000000-20000000" > q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam
+
+# generate depth stats file
+samtools depth q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam > q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam.stats
+```
+Then, I took this file `q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam.stats` and imported it into R to generate coverage plot. Here are the R codes - 
+```
+# required libraries
+library(ggplot2)
+
+# read in the data frame
+df <- read.table("q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-25Mb_20MAPQ.bam.depth.stats", sep = "\t")
+
+# subset dataframe to generate coverage plot from 5 Mb to 15 Mb on Chr 04 as my computer is not able to handle the complete bam file
+df_2 <- df[1 : 10032643, ]
+
+# provide col names
+colnames(df_2) <- c("chr", "pos", "depth")
+
+# create plot
+# df_2$pos <- factor(df_2$pos)
+df_2$pos <- as.numeric(as.vector(df_2$pos))
+p1 <- ggplot(data = df_2, aes(x = pos, y = depth)) +
+  geom_line() +
+  theme_minimal()
+
+p1
+
+# save plot as tiff image
+tiff("Q_alba_Chr4_5mb-15mb_coverage.tiff", units="in", width=8, height=5, res=200)
+p1
+dev.off()
+```
+
+Here is the image - [Q_alba_HapB_Chr4_5mb-15mb_coverage.tiff](https://drive.google.com/file/d/1SN62MFGrYR3Cb9MMfn6_aU6cebIF71GV/view?usp=sharing)
 
 
