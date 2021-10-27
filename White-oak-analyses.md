@@ -584,7 +584,7 @@ ftp://X202SC19113560-Z01-F002:9zp8kfn0@usftp21.novogene.com:21/report/X202SC1911
 ## 14. SyRI plot  
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/20_syri_hapA_to_hapB_3d_dna_output`  
 Commands used -  
-```
+```bash
 # load minimap2 and align genomes using SyRI specific flags
 spack load minimap2
 minimap2 -ax asm5 --eqx -t 20 q_alba_v3.3.0_chromosomes_corrected_names.fasta q_alba_v3.3.0_alt_hap_chrs_corrected_names.fasta > alba_A_to_B.sam
@@ -606,7 +606,7 @@ python /home/bkapoor/syri-1.5/syri/bin/plotsr syri.out q_alba_v3.3.0_chromosomes
 ## 15. Mapping PacBio reads to Hap B to produce coverage plot for Chr 04 deletion region
 Base directory - `/pickett_flora/projects/white_oak/version_3/3.3.0/analyses/24_pbsv_hapB/1_mapping_pbmm2`  
 Commands used - 
-```
+```bash
 # Aug 04, 2021
 
 conda activate pbmm2
@@ -630,7 +630,7 @@ samtools view -bq 20 q_alba_v3.3.0_hapB_sorted.bam "Qalba_HapB_Chr04:5000000-200
 samtools depth q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam > q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam.stats
 ```
 Then, I took this file `q_alba_v3.3.0_hapB_sorted_Chr04_5Mb-20Mb_20MAPQ.bam.stats` and imported it into R to generate coverage plot. Here are the R codes - 
-```
+```R
 # required libraries
 library(ggplot2)
 
